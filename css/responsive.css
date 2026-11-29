@@ -53,9 +53,8 @@ body,
 .site-header {
   position: static;
   padding: 0;
-  background-color: var(--color-white);
+  background-color: rgba(243, 238, 230, 0.94);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
 }
 
 .site-header__inner {
@@ -80,7 +79,7 @@ body,
 }
 
 .site-nav__item {
-  flex: 0 0 calc(50% - 6px);
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -90,57 +89,58 @@ body,
 }
 
 .site-nav__link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
+  justify-content: flex-start;
+  width: auto;
+  min-height: 36px;
+  padding: 4px 0;
   color: var(--color-text);
   font-size: 14px;
   line-height: 1.2;
-  text-align: center;
+  text-align: left;
   text-decoration: none;
-  border-radius: 999px;
+  border-radius: 0;
 }
 
 .site-nav__link--active {
-  color: var(--color-primary-dark);
-  font-weight: 700;
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
-  background-color: var(--color-surface-accent);
+  background-color: transparent;
+  border-bottom: 1px solid var(--color-clay);
 }
 
 .site-nav__link:hover {
-  color: var(--color-primary-dark);
-  background-color: var(--color-surface);
+  color: var(--color-clay);
+  background-color: transparent;
 }
 
 .product-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 .product-links__link {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
+  justify-content: flex-start;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 0;
   color: var(--color-text);
-  text-align: center;
+  text-align: left;
   text-decoration: none;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .product-links__link:hover {
-  color: var(--color-primary-dark);
-  border-color: var(--color-primary);
-  background-color: var(--color-surface-accent);
+  color: var(--color-clay);
+  border-color: var(--color-clay);
+  background-color: transparent;
 }
 
 .hero {
@@ -169,8 +169,8 @@ body,
   margin-inline: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  border-radius: var(--radius-md, 8px);
-  background-color: var(--color-white);
+  border-radius: 0;
+  background-color: var(--color-surface);
 }
 
 .products-grid,
@@ -198,9 +198,9 @@ body,
 .product-card__image {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: var(--radius-md, 8px);
+  border-radius: 0;
 }
 
 .catalog-layout {
@@ -214,6 +214,15 @@ body,
   position: static;
   order: -1;
   top: auto;
+  padding-right: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.review-card {
+  padding-right: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .product-detail,
@@ -287,8 +296,9 @@ body,
 .product-table th,
 .product-table td,
 .product-table__cell {
-  padding: 12px;
-  border: 1px solid var(--color-border, #ddd);
+  padding: 12px 12px 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border, #d5cbbd);
   text-align: left;
 }
 
@@ -365,7 +375,7 @@ body,
   }
 
   .product-links {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
   }
 }
 
@@ -404,13 +414,26 @@ body,
     position: sticky;
     top: 88px;
     order: initial;
+    padding-right: var(--space-md, 16px);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+
+  .review-card {
+    padding-right: var(--space-lg, 24px);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+
+  .review-card:last-child {
+    border-right: 0;
   }
 
   .site-nav__list {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    justify-content: stretch;
-    gap: 6px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 18px;
   }
 
   .site-nav__item {
