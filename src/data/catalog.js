@@ -1,4 +1,6 @@
-const pic = (file) => `/images/apple/${file}`;
+import { publicUrl } from '../utils/publicUrl.js';
+
+const pic = (file) => publicUrl(`images/apple/${file}`);
 
 const AUTHORS = ['Мария К.', 'Елена В.', 'Софья Л.', 'Алина Р.', 'Кира М.', 'Дарья С.', 'Ника П.', 'Ольга Н.'];
 

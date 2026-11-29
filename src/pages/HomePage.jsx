@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { Photo } from '../components/ui.jsx';
+import { publicUrl } from '../utils/publicUrl.js';
 import {
   advantages,
   brands,
@@ -29,7 +30,7 @@ export default function HomePage() {
       <section className="market">
         <div className="wrap market-grid">
           <Link className="market-main" to="/catalog">
-            <img src="/images/apple/hero.jpg" alt="iPhone, MacBook и наушники на витрине" fetchPriority="high" />
+            <img src={publicUrl('images/apple/hero.jpg')} alt="iPhone, MacBook и наушники на витрине" fetchPriority="high" />
             <span className="market-copy">
               <small>Сезонная подборка</small>
               <h1>Техника Apple на одной витрине</h1>
@@ -38,11 +39,11 @@ export default function HomePage() {
           </Link>
           <div className="market-side">
             <Link to="/catalog?badge=new">
-              <img src="/images/apple/macbook.jpg" alt="" />
+              <img src={publicUrl('images/apple/macbook.jpg')} alt="" />
               <span><small>Новинки</small><strong>Только что на витрине</strong></span>
             </Link>
             <Link to="/compare">
-              <img src="/images/apple/iphone-pro.jpg" alt="" />
+              <img src={publicUrl('images/apple/iphone-pro.jpg')} alt="" />
               <span><small>Сравнение</small><strong>Сравнить модели</strong></span>
             </Link>
           </div>
@@ -111,7 +112,7 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <article className="banner">
-            <img src="/images/apple/iphone-pro.jpg" alt="iPhone крупным планом" />
+            <img src={publicUrl('images/apple/iphone-pro.jpg')} alt="iPhone крупным планом" />
             <div className="banner-copy">
               <p className="eyebrow">Сезон</p>
               <h2>Новая линейка iPhone</h2>
@@ -125,7 +126,7 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <article className="banner banner-light reverse">
-            <img src="/images/apple/imac.png" alt="Настольный iMac" />
+            <img src={publicUrl('images/apple/imac.png')} alt="Настольный iMac" />
             <div className="banner-copy">
               <p className="eyebrow">Новинки</p>
               <h2>То, что вошло в этом сезоне</h2>
@@ -139,7 +140,7 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <article className="banner-full">
-            <img src="/images/apple/watch.jpg" alt="Apple Watch" />
+            <img src={publicUrl('images/apple/watch.jpg')} alt="Apple Watch" />
             <span className="veil" />
             <div className="banner-copy">
               <p className="eyebrow">Предложение</p>
