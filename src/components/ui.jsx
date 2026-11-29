@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { badgeList, discountPercent, formatPrice } from '../data/catalog.js';
+import { publicUrl } from '../utils/publicUrl.js';
 import { IconStar } from './Icons.jsx';
 
 export function Photo({ src, alt, className }) {
@@ -11,7 +12,7 @@ export function Photo({ src, alt, className }) {
       src={current}
       alt={alt}
       className={className}
-      onError={() => setCurrent('/images/apple/fallback.svg')}
+      onError={() => setCurrent(publicUrl('images/apple/fallback.svg'))}
     />
   );
 }
