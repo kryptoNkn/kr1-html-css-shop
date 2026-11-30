@@ -1,3 +1,31 @@
+const siteNav = document.getElementById('site-nav');
+const siteNavToggle = document.querySelector('.site-nav__toggle');
+
+if (siteNav && siteNavToggle) {
+  siteNavToggle.addEventListener('click', () => {
+    const open = siteNav.classList.toggle('is-open');
+    siteNavToggle.setAttribute('aria-expanded', String(open));
+    siteNavToggle.textContent = open ? 'Закрыть' : 'Меню';
+  });
+
+  siteNav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      siteNav.classList.remove('is-open');
+      siteNavToggle.setAttribute('aria-expanded', 'false');
+      siteNavToggle.textContent = 'Меню';
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
+      siteNav.classList.remove('is-open');
+      siteNavToggle.setAttribute('aria-expanded', 'false');
+      siteNavToggle.textContent = 'Меню';
+      siteNavToggle.focus();
+    }
+  });
+}
+
 const orderDialog = document.getElementById('order-dialog');
 const orderForm = document.getElementById('order-form');
 const successMessage = document.getElementById('success-message');
