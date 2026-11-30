@@ -236,6 +236,22 @@ const kettle = {
   inStock: true,
 };
 
+const blanket = {
+  name: 'Плед «Туман»',
+  category: 'Текстиль',
+  price: 2400,
+  discountPercent: 0,
+  inStock: true,
+};
+
+const vase = {
+  name: 'Ваза «Река»',
+  category: 'Декор',
+  price: 800,
+  discountPercent: 15,
+  inStock: false,
+};
+
 function formatPrice(amount) {
   return `${amount} руб.`;
 }
@@ -267,8 +283,10 @@ function getShortDescription(product) {
     : `${product.name}, ${product.category}. ${status}. Цена: ${formatPrice(product.price)}`;
 }
 
-console.log('Товар:', kettle);
-console.log('Цена:', formatPrice(kettle.price));
-console.log('Цена со скидкой:', formatPrice(calculateDiscount(kettle.price, kettle.discountPercent)));
-console.log('Статус:', getProductStatus(kettle));
-console.log('Описание:', getShortDescription(kettle));
+[kettle, blanket, vase].forEach((product) => {
+  console.log('Товар:', product);
+  console.log('Цена:', formatPrice(product.price));
+  console.log('Цена со скидкой:', formatPrice(calculateDiscount(product.price, product.discountPercent)));
+  console.log('Статус:', getProductStatus(product));
+  console.log('Описание:', getShortDescription(product));
+});

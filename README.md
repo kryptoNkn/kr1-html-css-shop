@@ -247,6 +247,8 @@ Lighthouse, категория Accessibility, 30 ноября 2026: главна
 
 Повторная проверка раскладки, `picture`/`srcset`, формы и таблиц на ширинах 360, 430, 768, 1024 и 1440 px записана в [docs/responsive-check.md](docs/responsive-check.md).
 
+В `js/main.js` для трёх товаров заданы строка, число, логическое значение и объект. Функции `formatPrice`, `calculateDiscount`, `getProductStatus` и `getShortDescription` считают цену, скидку, статус и краткое описание. Результат печатается в консоль браузера при открытии любой страницы.
+
 ## Проверенные ширины
 
 - 360px;
