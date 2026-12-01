@@ -140,11 +140,13 @@ export default function CatalogPage() {
           </div>
           <div className="filters-block">
             <strong>Рейтинг</strong>
-            {['', '4', '4.5'].map((value) => (
-              <button type="button" key={value || 'all'} className={!value && !query.rating || query.rating === value ? 'is-on' : ''} onClick={() => update({ rating: value })}>
-                {value ? `от ${value}` : 'Любой'}
-              </button>
-            ))}
+            <div className="rate-pills">
+              {['', '4', '4.5'].map((value) => (
+                <button type="button" key={value || 'all'} className={!value && !query.rating || query.rating === value ? 'is-on' : ''} onClick={() => update({ rating: value })}>
+                  {value ? `от ${value}` : 'Любой'}
+                </button>
+              ))}
+            </div>
           </div>
           <button type="button" className="btn btn-line" onClick={() => setParams(new URLSearchParams())}>Сбросить</button>
           <button type="button" className="btn btn-ink filters-apply" onClick={() => setOpen(false)}>Показать {page.total}</button>

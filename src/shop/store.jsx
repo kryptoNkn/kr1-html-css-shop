@@ -11,6 +11,8 @@ const emptyState = {
   orders: [],
   recent: [],
   promo: '',
+  tradeIn: null,
+  city: 'Москва',
   userId: null,
   userReviews: {},
 };
@@ -28,6 +30,8 @@ function readState() {
         orders: Array.isArray(saved.orders) ? saved.orders : [],
         recent: Array.isArray(saved.recent) ? saved.recent : [],
         userReviews: saved.userReviews && typeof saved.userReviews === 'object' ? saved.userReviews : {},
+        tradeIn: saved.tradeIn && typeof saved.tradeIn === 'object' && saved.tradeIn.value > 0 ? saved.tradeIn : null,
+        city: typeof saved.city === 'string' && saved.city.trim() ? saved.city.trim() : 'Москва',
       };
     }
   } catch {
@@ -129,6 +133,35 @@ export function ShopProvider({ children }) {
         }));
         toast(exists ? 'Убрано из избранного' : 'Добавлено в избранное');
       },
+      addBundle(anchorId, extraIds, variantId = '') {
+        const bundleId = `kit-${anchorId}`;
+        const ids = [anchorId, ...extraIds];
+        setState((current) => {
+          const cart = current.cart.filter((item) => item.bundleId !== bundleId);
+          const lines = ids.map((productId) => ({
+            key: `${bundleId}:${productId}`,
+            productId,
+            variantId: productId === anchorId ? variantId || '' : '',
+            qty: 1,
+            bundleId,
+            anchorId,
+          }));
+          return { ...current, cart: [...cart, ...lines] };
+        });
+        toast('Комплект добавлен в корзину');
+      },
+      setBundleQty(bundleId, qty) {
+        setState((current) => ({
+          ...current,
+          cart: qty < 1
+            ? current.cart.filter((item) => item.bundleId !== bundleId)
+            : current.cart.map((item) => (item.bundleId === bundleId ? { ...item, qty } : item)),
+        }));
+      },
+      removeBundle(bundleId) {
+        setState((current) => ({ ...current, cart: current.cart.filter((item) => item.bundleId !== bundleId) }));
+        toast('Комплект убран из корзины');
+      },
       addToCart(productId, variantId = '', qty = 1) {
         const key = `${productId}:${variantId || ''}`;
         setState((current) => {
@@ -155,8 +188,21 @@ export function ShopProvider({ children }) {
       clearCart() {
         setState((current) => ({ ...current, cart: [] }));
       },
+      setCity(city) {
+        const next = city.trim();
+        if (!next) return;
+        setState((current) => ({ ...current, city: next }));
+      },
       setPromo(promo) {
         setState((current) => ({ ...current, promo: promo.trim().toUpperCase() }));
+      },
+      setTradeIn(quote) {
+        setState((current) => ({ ...current, tradeIn: quote }));
+        toast('Оценка trade-in применена к товару');
+      },
+      clearTradeIn() {
+        setState((current) => ({ ...current, tradeIn: null }));
+        toast('Trade-in снят');
       },
       rememberProduct(productId) {
         setState((current) => ({
@@ -177,6 +223,7 @@ export function ShopProvider({ children }) {
           orders: [record, ...current.orders],
           cart: [],
           promo: '',
+          tradeIn: null,
         }));
         toast(record.status === 'Подтверждён' ? 'Заказ подтверждён' : 'Заказ сохранён и ждёт оплаты');
         return record;

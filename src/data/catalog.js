@@ -190,6 +190,17 @@ export const tasks = [
   },
 ];
 
+export const cities = ['Москва', 'Санкт-Петербург', 'Казань', 'Новосибирск', 'Екатеринбург'];
+
+export function deliveryFor(city) {
+  const moscow = city === 'Москва';
+  return [
+    { id: 'courier', title: 'Курьер', eta: '1–2 дня' },
+    { id: 'pickup', title: 'Пункт выдачи', eta: '2–4 дня' },
+    { id: 'express', title: 'Экспресс', eta: moscow ? 'сегодня' : 'только по Москве', available: moscow },
+  ];
+}
+
 export const deliveryMethods = [
   { id: 'courier', title: 'Курьер ORIELLE', text: 'По городу, 1–2 дня', price: 490, eta: '1–2 дня' },
   { id: 'pickup', title: 'Пункт выдачи', text: '2–4 дня, партнёрская сеть', price: 290, eta: '2–4 дня' },
@@ -369,6 +380,8 @@ const lineup = [
   ['power-96', 'Адаптер USB-C 96 Вт', 'acc', 'power', 8900, '96 Вт', 'Зарядка для MacBook Pro 14.'],
   ['power-140', 'Адаптер USB-C 140 Вт', 'acc', 'power', 9900, '140 Вт', 'Зарядка для MacBook Pro 16.'],
   ['magsafe', 'Зарядка MagSafe', 'acc', 'power', 3990, 'Для iPhone', 'Магнитная зарядка.'],
+  ['iphone-case', 'Силиконовый чехол', 'acc', 'case', 4900, 'Для iPhone', 'Чехол с MagSafe.'],
+  ['usb-c-cable', 'Кабель USB-C', 'acc', 'power', 1900, '1 м', 'Кабель для зарядки и передачи данных.'],
   ['pencil-2', 'Apple Pencil 2', 'acc', 'input', 10900, '2-е поколение', 'Стилус с магнитной зарядкой.'],
   ['pencil-usb', 'Apple Pencil USB-C', 'acc', 'input', 7900, 'USB-C', 'Стилус для заметок и учёбы.'],
   ['pencil-pro', 'Apple Pencil Pro', 'acc', 'input', 12900, 'Pro', 'Стилус со сжатием и жестом.'],
@@ -610,7 +623,7 @@ export function deliveryCost(methodId, goodsTotal) {
   return method.price;
 }
 
-export function priceCart(lines, promoCode, deliveryId) {
+export function priceCart(lines, promoCode, deliveryId, tradeIn) {
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
   const compareTotal = lines.reduce((sum, line) => sum + (line.compareAt || line.price) * line.qty, 0);
   const itemDiscount = compareTotal - subtotal;
@@ -631,7 +644,17 @@ export function priceCart(lines, promoCode, deliveryId) {
       } else promoMessage = 'Код MAISON1500 действует от 8 000 ₽';
     } else promoMessage = 'Такого промокода нет';
   }
-  const goods = Math.max(0, subtotal - promoDiscount);
+  let tradeInDiscount = 0;
+  let tradeInLabel = '';
+  if (tradeIn?.value > 0 && tradeIn.productId) {
+    const line = lines.find((item) => item.productId === tradeIn.productId);
+    if (line) {
+      tradeInDiscount = Math.min(tradeIn.value, line.price * line.qty, Math.max(0, subtotal - promoDiscount));
+      tradeInLabel = tradeIn.label || 'Устройство в зачёт';
+    }
+  }
+  const bundleDiscount = lines.reduce((sum, line) => sum + (line.bundleCut || 0) * line.qty, 0);
+  const goods = Math.max(0, subtotal - promoDiscount - tradeInDiscount - bundleDiscount);
   const shipping = deliveryId ? deliveryCost(deliveryId, goods) : 0;
   return {
     subtotal,
@@ -639,11 +662,50 @@ export function priceCart(lines, promoCode, deliveryId) {
     promoDiscount,
     promoMessage,
     promoValid,
+    tradeInDiscount,
+    tradeInLabel,
+    bundleDiscount,
     goods,
     shipping,
     total: goods + (deliveryId ? shipping : 0),
     freeLeft: Math.max(0, FREE_DELIVERY_FROM - goods),
   };
+}
+
+export const BUNDLE_RATE = 0.1;
+
+const BUNDLES = {
+  iphone: [
+    { id: 'iphone-case', role: 'Чехол' },
+    { id: 'usb-c-cable', role: 'Кабель' },
+    { id: 'airpods-4', role: 'Наушники' },
+  ],
+  ipad: [
+    { id: 'smart-folio', role: 'Чехол' },
+    { id: 'usb-c-cable', role: 'Кабель' },
+    { id: 'pencil-usb', role: 'Стилус' },
+  ],
+  mac: [
+    { id: 'usb-c-cable', role: 'Кабель' },
+    { id: 'power-70', role: 'Зарядка' },
+    { id: 'airpods-4', role: 'Наушники' },
+  ],
+  watch: [
+    { id: 'usb-c-cable', role: 'Кабель' },
+    { id: 'airpods-4', role: 'Наушники' },
+  ],
+};
+
+export function bundleFor(product, anchorPrice) {
+  if (!product) return null;
+  const extras = (BUNDLES[product.category] || [])
+    .filter((item) => item.id !== product.id)
+    .map((item) => ({ ...item, product: findProduct(item.id) }))
+    .filter((item) => item.product && item.product.stock > 0);
+  if (extras.length < 2 || product.stock < 1) return null;
+  const list = (anchorPrice || product.price) + extras.reduce((sum, item) => sum + item.product.price, 0);
+  const price = Math.round(list * (1 - BUNDLE_RATE));
+  return { rate: BUNDLE_RATE, extras, list, price, save: list - price };
 }
 
 export function relatedProducts(product, limit = 4) {
@@ -669,7 +731,7 @@ export function resolveLine(item) {
   if (!product) return null;
   const variant = resolveVariant(product, item.variantId);
   const price = resolvePrice(product, variant);
-  const compareAt = resolveCompare(product, variant);
+  const bundleCut = item.bundleId ? price - Math.round(price * (1 - BUNDLE_RATE)) : 0;
   return {
     ...item,
     product,
@@ -679,7 +741,8 @@ export function resolveLine(item) {
     image: product.images[0],
     variantName: variant?.name || '',
     price,
-    compareAt,
+    bundleCut,
+    compareAt: item.bundleId ? 0 : resolveCompare(product, variant),
     stock: product.stock,
   };
 }

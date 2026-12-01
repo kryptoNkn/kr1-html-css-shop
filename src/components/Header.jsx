@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { categories, filterProducts, formatPrice, products, resolveLine } from '../data/catalog.js';
+import { categories, cities, filterProducts, formatPrice, products, resolveLine } from '../data/catalog.js';
 import { useShop } from '../shop/store.jsx';
 import { IconBag, IconClose, IconHeart, IconMenu, IconMoon, IconSearch, IconSun, IconUser, LogoMark } from './Icons.jsx';
 import { Photo } from './ui.jsx';
@@ -23,12 +23,14 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
   const searchRef = useRef(null);
   const inputRef = useRef(null);
   const cartRef = useRef(null);
   const accountRef = useRef(null);
+  const cityRef = useRef(null);
 
   const lines = shop.cart.map(resolveLine).filter(Boolean);
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
@@ -52,6 +54,7 @@ export default function Header() {
     setMenuOpen(false);
     setCartOpen(false);
     setAccountOpen(false);
+    setCityOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -150,6 +153,35 @@ export default function Header() {
           />
           <button type="submit">Найти</button>
         </form>
+        <div className="city-picker" ref={cityRef}>
+          <button
+            type="button"
+            className="city-btn"
+            aria-expanded={cityOpen}
+            aria-haspopup="listbox"
+            onClick={() => { setCityOpen((open) => !open); setSearchOpen(false); setCartOpen(false); setAccountOpen(false); }}
+          >
+            <span>Ваш город</span>
+            <strong>{shop.city}</strong>
+          </button>
+          {cityOpen ? (
+            <ul className="city-list" role="listbox" aria-label="Город">
+              {cities.map((city) => (
+                <li key={city}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={shop.city === city}
+                    className={shop.city === city ? 'is-on' : ''}
+                    onClick={() => { shop.setCity(city); setCityOpen(false); }}
+                  >
+                    {city}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
         <div className="tools">
           <button
             type="button"
@@ -323,7 +355,6 @@ export default function Header() {
               <Link to="/account/favorites">Избранное</Link>
               <Link to="/cart">Корзина</Link>
               <Link to="/delivery">Доставка</Link>
-              <Link to="/contacts">Консьерж</Link>
             </div>
           </div>
         </div>

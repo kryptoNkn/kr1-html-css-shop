@@ -6,6 +6,8 @@ import {
   advantages,
   brands,
   categories,
+  findProduct,
+  formatPrice,
   popularProducts,
   products,
   stories,
@@ -22,6 +24,7 @@ function goodsCount(count) {
 
 export default function HomePage() {
   const popular = popularProducts(8);
+  const fresh = ['macbook-air-13-m4', 'ipad-pro-11-m4', 'watch-s11'].map(findProduct).filter(Boolean);
   const offers = products.filter((item) => item.compareAt > item.price).slice(0, 4);
   const houses = ['iphone', 'mac', 'watch'].map((id) => brands.find((brand) => brand.id === id));
 
@@ -125,13 +128,27 @@ export default function HomePage() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <article className="banner banner-light reverse">
-            <img src={publicUrl('images/apple/imac.png')} alt="Настольный iMac" />
-            <div className="banner-copy">
-              <p className="eyebrow">Новинки</p>
-              <h2>То, что вошло в этом сезоне</h2>
-              <p>MacBook Air на M4, iPad Pro и Apple Watch Series 11. Короткий список, без шума.</p>
-              <Link className="btn btn-ink" to="/catalog?sort=new">Смотреть новинки</Link>
+          <article className="fresh">
+            <div className="fresh-lead">
+              <img src={publicUrl('images/apple/imac.png')} alt="" />
+              <div className="banner-copy">
+                <p className="eyebrow">Новинки</p>
+                <h2>То, что вошло в этом сезоне</h2>
+                <p>MacBook Air, iPad Pro и Watch Series 11.</p>
+                <Link className="btn btn-light" to="/catalog?sort=new">Смотреть новинки</Link>
+              </div>
+            </div>
+            <div className="fresh-list">
+              {fresh.map((product) => (
+                <Link className="fresh-card" key={product.id} to={`/product/${product.id}`}>
+                  <img src={product.images[0]} alt="" />
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.memory}</small>
+                    <em>{formatPrice(product.price)}</em>
+                  </span>
+                </Link>
+              ))}
             </div>
           </article>
         </div>

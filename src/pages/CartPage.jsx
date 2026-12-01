@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { IconClose } from '../components/Icons.jsx';
 import { EmptyState, Photo, Qty } from '../components/ui.jsx';
@@ -7,7 +8,7 @@ import { useShop } from '../shop/store.jsx';
 export default function CartPage() {
   const shop = useShop();
   const lines = shop.cart.map(resolveLine).filter(Boolean);
-  const totals = priceCart(lines, shop.promo, 'courier');
+  const totals = priceCart(lines, shop.promo, 'courier', shop.tradeIn);
   const blocked = lines.some((line) => line.stock < 1 || line.qty > line.stock);
 
   return (
@@ -21,7 +22,33 @@ export default function CartPage() {
       ) : (
         <div className="cart-layout">
           <div>
-            {lines.map((line) => (
+            {groupLines(lines).map((group) => group.bundle ? (
+              <section className="cart-kit" key={group.id}>
+                <header>
+                  <div className="kit-title"><strong>Комплект</strong><span>−10%</span></div>
+                  <button type="button" className="icon-btn" aria-label="Удалить комплект" onClick={() => shop.removeBundle(group.id)}><IconClose /></button>
+                </header>
+                {group.lines.map((line) => (
+                  <article className="cart-line" key={line.key}>
+                    <Link to={`/product/${line.productId}`}><Photo src={line.image} alt={line.name} /></Link>
+                    <div>
+                      <p className="muted">{line.brand}</p>
+                      <h2 className="line-name"><Link to={`/product/${line.productId}`}>{line.name}</Link></h2>
+                      {line.stock < 1 ? <p className="warn">Этого товара сейчас нет. Уберите комплект, чтобы оформить заказ.</p> : null}
+                    </div>
+                    <strong>{formatPrice((line.price - line.bundleCut) * line.qty)}</strong>
+                  </article>
+                ))}
+                <footer>
+                  <Qty value={group.lines[0].qty} max={8} onChange={(value) => shop.setBundleQty(group.id, value)} />
+                  <div>
+                    <p className="muted"><s>{formatPrice(group.lines.reduce((sum, line) => sum + line.price * line.qty, 0))}</s></p>
+                    <strong>{formatPrice(group.lines.reduce((sum, line) => sum + (line.price - line.bundleCut) * line.qty, 0))}</strong>
+                  </div>
+                </footer>
+              </section>
+            ) : (
+              <Fragment key={group.id}>{group.lines.map((line) => (
               <article className="cart-line" key={line.key}>
                 <Link to={`/product/${line.productId}`}><Photo src={line.image} alt={line.name} /></Link>
                 <div>
@@ -40,13 +67,22 @@ export default function CartPage() {
                   <button type="button" className="icon-btn" aria-label={`Удалить ${line.name}`} onClick={() => shop.removeFromCart(line.key)}><IconClose /></button>
                 </div>
               </article>
+              ))}
+              </Fragment>
             ))}
           </div>
           <aside className="summary">
             <h2>Сумма</h2>
             <div className="sum-row"><span>Товары</span><strong>{formatPrice(totals.subtotal)}</strong></div>
             {totals.itemDiscount > 0 ? <div className="sum-row"><span>Скидка на товары</span><strong>−{formatPrice(totals.itemDiscount)}</strong></div> : null}
+            {totals.bundleDiscount > 0 ? <div className="sum-row"><span>Скидка комплекта</span><strong>−{formatPrice(totals.bundleDiscount)}</strong></div> : null}
             {totals.promoValid ? <div className="sum-row"><span>Промокод</span><strong>−{formatPrice(totals.promoDiscount)}</strong></div> : null}
+            {totals.tradeInDiscount > 0 ? (
+              <div className="sum-row">
+                <span>Trade-in · {totals.tradeInLabel} <button type="button" className="text-link" onClick={() => shop.clearTradeIn()}>снять</button></span>
+                <strong>−{formatPrice(totals.tradeInDiscount)}</strong>
+              </div>
+            ) : null}
             <form className="promo" onSubmit={(event) => { event.preventDefault(); shop.setPromo(event.currentTarget.code.value); }}>
               <input name="code" defaultValue={shop.promo} aria-label="Промокод" placeholder="Промокод" />
               <button className="btn btn-line" type="submit">Ок</button>
@@ -62,4 +98,19 @@ export default function CartPage() {
       )}
     </div>
   );
+}
+
+function groupLines(lines) {
+  const groups = [];
+  const seen = new Set();
+  lines.forEach((line) => {
+    if (!line.bundleId) {
+      groups.push({ id: line.key, bundle: false, lines: [line] });
+      return;
+    }
+    if (seen.has(line.bundleId)) return;
+    seen.add(line.bundleId);
+    groups.push({ id: line.bundleId, bundle: true, lines: lines.filter((item) => item.bundleId === line.bundleId) });
+  });
+  return groups;
 }

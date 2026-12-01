@@ -4,8 +4,11 @@ import ProductCard from '../components/ProductCard.jsx';
 import { IconClose, IconHeart } from '../components/Icons.jsx';
 import { EmptyState, Field, Installment, Photo, PriceTag, Qty, Stars } from '../components/ui.jsx';
 import {
+  bundleFor,
   findProduct,
   formatDate,
+  deliveryFor,
+  formatPrice,
   getBrand,
   getCategory,
   recommendedProducts,
@@ -14,6 +17,7 @@ import {
   resolvePrice,
   resolveVariant,
 } from '../data/catalog.js';
+import { quoteTradeIn, tradeConditions, tradeModels } from '../data/tradein.js';
 import { useShop } from '../shop/store.jsx';
 
 export default function ProductDetailPage() {
@@ -27,6 +31,8 @@ export default function ProductDetailPage() {
   const [added, setAdded] = useState(false);
   const [review, setReview] = useState({ rating: 5, text: '' });
   const [reviewError, setReviewError] = useState('');
+  const [trade, setTrade] = useState({ modelId: '', memoryId: '', conditionId: 'good' });
+  const [tradeError, setTradeError] = useState('');
 
   useEffect(() => {
     setIndex(0);
@@ -157,8 +163,35 @@ export default function ProductDetailPage() {
               <IconHeart filled={favorite} />
             </button>
           </div>
+          <Bundle product={product} price={price} variantId={variant?.id || ''} onAdd={(ids, variantId) => shop.addBundle(product.id, ids, variantId)} />
+          <TradeIn
+            productId={product.id}
+            price={price}
+            trade={trade}
+            setTrade={setTrade}
+            error={tradeError}
+            applied={shop.tradeIn?.productId === product.id ? shop.tradeIn : null}
+            onApply={() => {
+              const quote = quoteTradeIn(trade.modelId, trade.memoryId, trade.conditionId);
+              if (!quote) {
+                setTradeError('Выберите модель, память и состояние');
+                return;
+              }
+              setTradeError('');
+              shop.setTradeIn({ ...quote, productId: product.id });
+            }}
+            onClear={() => shop.clearTradeIn()}
+          />
           <div className="ship-notes">
-            <p>Доставка курьером 1–2 дня, бесплатно от 8 000 ₽. Экспресс по Москве — в день заказа.</p>
+            <p className="ship-city">Доставка в {shop.city}</p>
+            <ul>
+              {deliveryFor(shop.city).map((method) => (
+                <li key={method.id} className={method.available === false ? 'is-off' : ''}>
+                  <span>{method.title}</span>
+                  <strong>{method.eta}</strong>
+                </li>
+              ))}
+            </ul>
             <p><Link to="/delivery">Условия доставки</Link> · <Link to="/returns">Возврат 14 дней, если упаковка не вскрыта</Link></p>
           </div>
         </div>
@@ -235,6 +268,112 @@ export default function ProductDetailPage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function Bundle({ product, price, variantId, onAdd }) {
+  const kit = bundleFor(product, price);
+  const [on, setOn] = useState(false);
+  if (!kit) return null;
+  const ids = kit.extras.map((item) => item.product.id);
+
+  return (
+    <section className="panel bundle">
+      <div className="bundle-head">
+        <h2>Купить вместе</h2>
+        <span>−10%</span>
+      </div>
+      <ul>
+        <li>
+          <Photo src={product.images[0]} alt="" />
+          <span>
+            <strong>{product.name}</strong>
+            <em>{formatPrice(price)}</em>
+          </span>
+        </li>
+        {kit.extras.map((item) => (
+          <li key={item.product.id}>
+            <Photo src={item.product.images[0]} alt="" />
+            <span>
+              <small>{item.role}</small>
+              <strong>{item.product.name}</strong>
+              <em>{formatPrice(item.product.price)}</em>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="bundle-sum">
+        <s>{formatPrice(kit.list)}</s>
+        <strong>{formatPrice(kit.price)}</strong>
+      </p>
+      <button
+        type="button"
+        className="btn btn-ink btn-full"
+        onClick={() => {
+          onAdd(ids, variantId);
+          setOn(true);
+          window.setTimeout(() => setOn(false), 1400);
+        }}
+      >
+        {on ? 'Комплект в корзине' : 'Добавить комплект'}
+      </button>
+    </section>
+  );
+}
+
+function TradeIn({ productId, price, trade, setTrade, error, applied, onApply, onClear }) {
+  const model = tradeModels.find((item) => item.id === trade.modelId);
+  const quote = quoteTradeIn(trade.modelId, trade.memoryId, trade.conditionId);
+  const credit = quote ? Math.min(quote.value, price) : 0;
+
+  return (
+    <form
+      className="panel trade-in"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApply();
+      }}
+    >
+      <h2>Обменять устройство</h2>
+      <p className="hint">iPhone, iPad, MacBook или Watch, которые уже у вас.</p>
+      <div className="form-grid">
+        <Field label="Модель">
+          <select
+            value={trade.modelId}
+            onChange={(event) => setTrade({ modelId: event.target.value, memoryId: '', conditionId: trade.conditionId })}
+          >
+            <option value="">Выберите</option>
+            {tradeModels.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Память">
+          <select
+            value={trade.memoryId}
+            onChange={(event) => setTrade({ ...trade, memoryId: event.target.value })}
+            disabled={!model}
+          >
+            <option value="">Выберите</option>
+            {(model?.memories || []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </Field>
+        <Field className="wide" label="Состояние">
+          <select value={trade.conditionId} onChange={(event) => setTrade({ ...trade, conditionId: event.target.value })}>
+            {tradeConditions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </Field>
+      </div>
+      {error ? <p className="warn" role="alert">{error}</p> : null}
+      {quote ? (
+        <p>Оценка <strong>{formatPrice(quote.value)}</strong>. К оплате за этот товар <strong>{formatPrice(Math.max(0, price - credit))}</strong>.</p>
+      ) : null}
+      {applied ? (
+        <p className="ok">В зачёте: {applied.label}, −{formatPrice(applied.value)}.</p>
+      ) : null}
+      <div className="buy-actions">
+        <button className="btn btn-ink" type="submit">Применить к товару</button>
+        {applied?.productId === productId ? <button className="btn btn-line" type="button" onClick={onClear}>Снять</button> : null}
+      </div>
+    </form>
   );
 }
 

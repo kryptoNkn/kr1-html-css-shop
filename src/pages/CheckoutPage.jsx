@@ -18,9 +18,10 @@ export default function CheckoutPage() {
     name: shop.user?.name || '',
     email: shop.user?.email || '',
     phone: shop.user?.phone || '',
+    city: shop.city || '',
   }));
   const [errors, setErrors] = useState({});
-  const totals = priceCart(lines.filter((line) => line.stock > 0 && line.qty <= line.stock), shop.promo, delivery);
+  const totals = priceCart(lines.filter((line) => line.stock > 0 && line.qty <= line.stock), shop.promo, delivery, shop.tradeIn);
   const blocked = lines.length === 0 || lines.some((line) => line.stock < 1 || line.qty > line.stock);
 
   function set(key, value) {
@@ -131,7 +132,7 @@ export default function CheckoutPage() {
               </Field>
             ) : null}
             <div className="form-grid">
-              <Field label="Город" error={errors.city}><input value={form.city} autoComplete="address-level2" onChange={(event) => set('city', event.target.value)} /></Field>
+              <Field label="Город" error={errors.city}><input value={form.city} autoComplete="address-level2" onChange={(event) => { set('city', event.target.value); shop.setCity(event.target.value); }} /></Field>
               <Field label="Индекс"><input value={form.zip} autoComplete="postal-code" onChange={(event) => set('zip', event.target.value)} /></Field>
               <Field className="wide" label="Улица и дом" error={errors.street}><input value={form.street} autoComplete="street-address" onChange={(event) => set('street', event.target.value)} /></Field>
               <Field label="Квартира"><input value={form.apartment} onChange={(event) => set('apartment', event.target.value)} /></Field>
@@ -170,7 +171,9 @@ export default function CheckoutPage() {
           {lines.map((line) => (
             <div className="sum-row" key={line.key}><span>{line.name} × {line.qty}</span><strong>{formatPrice(line.price * line.qty)}</strong></div>
           ))}
+          {totals.bundleDiscount > 0 ? <div className="sum-row"><span>Скидка комплекта</span><strong>−{formatPrice(totals.bundleDiscount)}</strong></div> : null}
           {totals.promoValid ? <div className="sum-row"><span>Промокод</span><strong>−{formatPrice(totals.promoDiscount)}</strong></div> : null}
+          {totals.tradeInDiscount > 0 ? <div className="sum-row"><span>Trade-in · {totals.tradeInLabel}</span><strong>−{formatPrice(totals.tradeInDiscount)}</strong></div> : null}
           <div className="sum-row"><span>Доставка</span><strong>{totals.shipping === 0 ? '0 ₽' : formatPrice(totals.shipping)}</strong></div>
           <div className="sum-row sum-total"><span>К оплате</span><strong>{formatPrice(totals.total)}</strong></div>
           <label className="checkline">

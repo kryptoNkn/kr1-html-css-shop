@@ -53,6 +53,7 @@ export default function OrderStatusPage() {
           <div className="sum-row"><span>Адрес</span><strong>{order.customer.city}, {order.customer.street}</strong></div>
           <div className="sum-row"><span>Доставка</span><strong>{order.deliveryTitle}, {order.eta}</strong></div>
           <div className="sum-row"><span>Оплата</span><strong>{order.paymentTitle}</strong></div>
+          {order.totals.tradeInDiscount > 0 ? <div className="sum-row"><span>Trade-in · {order.totals.tradeInLabel}</span><strong>−{formatPrice(order.totals.tradeInDiscount)}</strong></div> : null}
           <div className="sum-row sum-total"><span>Сумма</span><strong>{formatPrice(order.totals.total)}</strong></div>
           <Link className="btn btn-ink btn-full" to="/catalog">Продолжить выбор</Link>
           <Link className="btn btn-line btn-full" to="/account/orders">Все заказы</Link>
