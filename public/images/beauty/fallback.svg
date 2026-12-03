@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#E7DFD4"/>
+  <circle cx="400" cy="430" r="92" fill="none" stroke="#1C1916" stroke-width="2"/>
+  <circle cx="400" cy="430" r="8" fill="#1C1916"/>
+  <text x="400" y="600" text-anchor="middle" font-family="Georgia, serif" font-size="42" letter-spacing="10" fill="#1C1916">ORIELLE</text>
+</svg>

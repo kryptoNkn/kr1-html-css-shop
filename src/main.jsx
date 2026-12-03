@@ -16,6 +16,8 @@ import './styles/global.css';
 
 document.documentElement.classList.add('js');
 
+console.log('Функции ApplyPromo и DeliveryCost реализованы на Go (go/marketplace.go)');
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
